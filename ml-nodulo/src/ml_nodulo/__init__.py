@@ -13,6 +13,11 @@ from ml_nodulo.affinity import (
     partition_cpu_cores,
     resolve_device,
 )
+from ml_nodulo.benchmarks import (
+    BenchmarkEntry,
+    format_markdown_table,
+    run_ablation_benchmark,
+)
 from ml_nodulo.core_isolation import (
     AdapterModule,
     BackboneIsolator,
@@ -37,18 +42,30 @@ from ml_nodulo.routing import (
     RoutingOutput,
     SparseRouterConfig,
 )
+from ml_nodulo.training import (
+    EpochMetrics,
+    IndexedDataset,
+    LightweightTrainingPipeline,
+    TrainingConfig,
+    TrainingResult,
+    make_synthetic_multidomain_dataset,
+)
 
 __all__ = [
     "AdapterModule",
     "BackboneIsolator",
     "BackendType",
     "BayesianSparseRouter",
+    "BenchmarkEntry",
     "CoreAffinityConfig",
     "CoreIsolationConfig",
     "CorePartition",
     "DeviceInfo",
+    "EpochMetrics",
     "HydraLoRALinear",
+    "IndexedDataset",
     "InfoBatchConfig",
+    "LightweightTrainingPipeline",
     "LightweightTransformerBackbone",
     "LightweightTransformerBlock",
     "LoRALinear",
@@ -61,11 +78,16 @@ __all__ = [
     "RelevanceOutput",
     "RoutingOutput",
     "SparseRouterConfig",
+    "TrainingConfig",
+    "TrainingResult",
     "UnbiasedDynamicPruner",
     "WorkerAffinityInitializer",
     "apply_trainer_affinity",
     "build_isolated_dataloader",
     "build_peft_lora_config",
+    "format_markdown_table",
+    "make_synthetic_multidomain_dataset",
     "partition_cpu_cores",
     "resolve_device",
+    "run_ablation_benchmark",
 ]
