@@ -2,59 +2,89 @@
 
 import Link from "next/link";
 import {
-  ArrowDown, ArrowRight, Atom, BrainCircuit, Check, Code2, Database,
-  Eye, ExternalLink, LockKeyhole, Search, ServerCog, ShieldCheck,
-  Sparkles, UsersRound,
+  ArrowDown,
+  ArrowRight,
+  Check,
+  Database,
+  ExternalLink,
+  FileSearch,
+  LockKeyhole,
+  ServerCog,
+  ShieldCheck,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { ThemeToggleButton } from "@/context/ThemeContext";
+import { ThemePaletteSelector, ThemeToggleButton } from "@/context/ThemeContext";
 import { useInstitutionSettings } from "@/hooks/useInstitutionSettings";
 
 const capabilities = [
   {
-    icon: Search,
-    eyebrow: "INFORMAÇÃO COM ORIGEM",
-    title: "Pesquisa aprofundada",
-    description: "Encontre informações em diferentes fontes e veja de onde elas vieram para poder conferir por conta própria.",
+    number: "01",
+    title: "Pesquisa com proveniência",
+    description:
+      "Consultas fundamentadas em documentos institucionais (pgvector) e pesquisa web configurável, sempre exibindo a origem de cada resposta.",
   },
   {
-    icon: Code2,
-    eyebrow: "CÁLCULOS E GRÁFICOS",
-    title: "Ajuda para analisar dados",
-    description: "Faça cálculos, compare informações e crie gráficos para entender melhor seus dados e ideias.",
+    number: "02",
+    title: "Cálculo e gráficos em Python",
+    description:
+      "Execução isolada em container para processar dados, validar hipóteses e gerar gráficos auditáveis direto no fluxo da conversa.",
   },
   {
-    icon: Eye,
-    eyebrow: "IMAGENS E DOCUMENTOS",
-    title: "Entende o que você compartilha",
-    description: "Envie imagens, anotações e documentos para receber explicações e explorar o conteúdo com a IA.",
+    number: "03",
+    title: "Documentos e imagens",
+    description:
+      "Anexe PDFs, apresentações, texto estruturado, código ou capturas de tela para análise multimodal sob limites definidos pela instalação.",
   },
   {
-    icon: BrainCircuit,
-    eyebrow: "NO SEU RITMO",
-    title: "Uma experiência que se adapta",
-    description: "Com o tempo, a IA pode considerar suas preferências e aquilo que você compartilha para oferecer ajuda mais adequada.",
+    number: "04",
+    title: "Memória pessoal opt-in",
+    description:
+      "Começa desativada por padrão. Quando habilitada, o usuário inspeciona, remove itens individuais ou apaga tudo no próprio perfil.",
+  },
+];
+
+const architectureSteps = [
+  {
+    step: "01",
+    icon: Database,
+    title: "Acervo institucional",
+    description:
+      "PDFs, manuais e páginas web são ingeridos em fila durável e indexados como vetores no PostgreSQL (pgvector) da própria instalação.",
+  },
+  {
+    step: "02",
+    icon: ServerCog,
+    title: "Inferência escolhida por você",
+    description:
+      "Conecte um serviço compatível com Ollama local ou privado. Nenhum dado precisa sair da rede da instituição.",
+  },
+  {
+    step: "03",
+    icon: FileSearch,
+    title: "Resposta auditável",
+    description:
+      "Cada resposta lista fontes, consultas realizadas e logs de execução, permitindo conferência crítica por estudantes e equipes.",
   },
 ];
 
 const principles = [
   {
     number: "01",
-    icon: LockKeyhole,
     title: "Soberania e autonomia",
-    description: "Escolha onde a IA funciona, quais informações ela pode usar e quem pode acessá-las.",
+    description:
+      "Escolha onde o NÓDULO roda, quais documentos ele indexa, quais modelos usa e quem pode criar conta.",
   },
   {
     number: "02",
-    icon: ShieldCheck,
     title: "Dados não são produto",
-    description: "O NÓDULO não vende conversas nem documentos. Se a organização conectar um serviço externo, as informações enviadas também ficam sujeitas às regras desse serviço.",
+    description:
+      "Conversas e arquivos não são vendidos nem monetizados. Quando um provedor externo é configurado, aplicam-se também as políticas desse provedor.",
   },
   {
     number: "03",
-    icon: UsersRound,
-    title: "Feito para diferentes realidades",
-    description: "Uma ferramenta aberta para universidades, escolas, empresas, desenvolvedores e uso pessoal.",
+    title: "Feito para uso real",
+    description:
+      "Projetado para universidades, escolas, equipes técnicas e uso individual com controle administrativo transparente.",
   },
 ];
 
@@ -66,132 +96,281 @@ export default function HomePage() {
   const secondaryHref = isAuthenticated ? (isAdmin ? "/admin" : "/profile") : "/login";
 
   return (
-    <main className="theme-adaptive institutional-page min-h-screen overflow-hidden bg-[#090c0b] text-zinc-100 selection:bg-emerald-300/25 selection:text-emerald-50">
-      <div className="pointer-events-none fixed inset-0 -z-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(16,90,67,.24),transparent_52%)]" />
-      <header className="relative z-10 flex h-[76px] w-full items-center justify-between border-b border-white/[0.07] px-4 sm:px-6 lg:px-8 2xl:px-12">
-        <Link href="/" className="flex items-center gap-3" aria-label="NÓDULO, página inicial">
-          <span className="grid size-9 place-items-center rounded-xl border border-emerald-300/20 bg-emerald-300/[0.08] text-emerald-300"><Atom size={19} strokeWidth={1.7} /></span>
-          <span className="text-[15px] font-semibold tracking-[.2em]">NÓDULO</span>
-        </Link>
-        <div className="hidden items-center gap-2 rounded-full border border-emerald-200/10 bg-emerald-100/[0.04] px-3 py-1.5 text-xs text-zinc-400 sm:flex">
-          <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/50" /><span className="relative inline-flex size-2 rounded-full bg-emerald-400" /></span>
-          Você escolhe como usar · suas informações importam
+    <main className="min-h-screen bg-canvas text-fg">
+      <header className="sticky top-0 z-20 border-b border-border-subtle bg-surface/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex items-center gap-2.5" aria-label="NÓDULO, página inicial">
+            <span
+              className="grid size-8 place-items-center rounded-[var(--radius-sm)] border-[1.5px] border-accent font-display text-base font-semibold text-accent"
+              aria-hidden="true"
+            >
+              N
+            </span>
+            <span className="text-sm font-semibold tracking-[0.14em] text-fg">NÓDULO</span>
+            {institution?.show_institution && institution.institution_acronym && (
+              <span className="hidden rounded-[var(--radius-sm)] bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-soft-fg md:inline-flex">
+                {institution.institution_acronym}
+              </span>
+            )}
+          </Link>
+
+          <nav className="flex items-center gap-2" aria-label="Navegação principal">
+            <a
+              href="#recursos"
+              className="hidden rounded-[var(--radius-sm)] px-2.5 py-1.5 text-sm text-fg-secondary transition-colors duration-150 hover:bg-subtle hover:text-fg md:inline-flex"
+            >
+              Recursos
+            </a>
+            <a
+              href="#arquitetura"
+              className="hidden rounded-[var(--radius-sm)] px-2.5 py-1.5 text-sm text-fg-secondary transition-colors duration-150 hover:bg-subtle hover:text-fg md:inline-flex"
+            >
+              Arquitetura
+            </a>
+            <ThemePaletteSelector compact />
+            <ThemeToggleButton />
+            {!isLoading && isAuthenticated ? (
+              <Link
+                href={isAdmin ? "/chat" : homeForUser(user)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] bg-accent px-3.5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover"
+              >
+                <span className="hidden sm:inline">Abrir NÓDULO</span>
+                <span className="sm:hidden">Abrir</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-border-strong bg-surface px-3.5 text-sm font-medium text-fg transition-colors duration-150 hover:bg-subtle"
+              >
+                Entrar
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            )}
+          </nav>
         </div>
-        <nav className="flex items-center gap-2">
-          <ThemeToggleButton />
-          {!isLoading && isAuthenticated ? (
-            <>
-              {isAdmin && <Link href="/admin" className="hidden rounded-lg px-3 py-2 text-sm text-zinc-300 hover:bg-white/[0.06] sm:inline-flex">Painel admin</Link>}
-              <Link href={isAdmin ? "/chat" : homeForUser(user)} className="inline-flex items-center gap-2 rounded-lg bg-emerald-300 px-3.5 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-200">Abrir NÓDULO <ArrowRight size={15} /></Link>
-            </>
-          ) : (
-            <Link href="/login" className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3.5 py-2 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.05]">Entrar <ArrowRight size={15} /></Link>
-          )}
-        </nav>
       </header>
 
-      <section className="relative z-[1] grid min-h-[650px] w-full items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:min-h-[700px] lg:grid-cols-[1.05fr_.95fr] lg:gap-10 lg:px-8 lg:py-24 2xl:gap-16 2xl:px-12">
-        <div className="w-full max-w-[900px]">
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-emerald-300/15 bg-emerald-300/[0.055] px-3 py-1.5 font-mono text-[10px] tracking-[.16em] text-emerald-200/90 sm:text-[11px]">
-            <Sparkles size={13} /> UMA ALTERNATIVA ABERTA ÀS BIG TECHS
-          </div>
-          <h1 className="max-w-[960px] text-[clamp(2.7rem,6.2vw,5.35rem)] font-medium leading-[1.02] tracking-[-.065em] text-zinc-50">
-            A inteligência artificial pode ser sua.<br /><span className="text-emerald-300">Seus dados também.</span>
-          </h1>
-          <p className="mt-7 max-w-[760px] text-base leading-8 text-zinc-400 sm:text-lg sm:leading-8">
-            O NÓDULO é uma alternativa aberta às grandes plataformas: uma IA para ajudar a pesquisar, criar e resolver problemas, com mais liberdade para decidir onde seus dados ficam e quem pode acessá-los. Suas conversas não são mercadoria: o NÓDULO não as vende nem as transforma em produto.
+      <section className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-24">
+        <div className="lg:col-span-7">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-secondary">
+            Plataforma aberta · Soberania institucional
           </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link href={primaryHref} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 text-sm font-semibold text-zinc-950 shadow-[0_8px_30px_rgba(16,185,129,.12)] transition hover:-translate-y-0.5 hover:bg-emerald-200">
-              {isAuthenticated ? "Abrir a plataforma" : "Começar a usar"}<ArrowRight size={16} />
+          <h1 className="mt-4 font-display text-[clamp(2.25rem,4.8vw,3.85rem)] font-semibold leading-[1.08] text-fg">
+            A inteligência artificial pode ser sua.{" "}
+            <span className="italic text-accent">Seus dados também.</span>
+          </h1>
+          <p className="mt-5 max-w-[60ch] text-base leading-7 text-fg-secondary sm:text-lg sm:leading-8">
+            Uma alternativa aberta às grandes plataformas para pesquisar, escrever e analisar
+            informações com proveniência verificável — mantendo hospedagem, modelos e regras de
+            acesso sob controle da sua equipe.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link
+              href={primaryHref}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-accent px-5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover"
+            >
+              {isAuthenticated ? "Abrir a plataforma" : "Começar a usar"}
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <a href="#recursos" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.025] px-5 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.06]">
-              Explorar recursos<ArrowDown size={15} />
+            <a
+              href="#recursos"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-border-strong bg-surface px-5 text-sm font-medium text-fg transition-colors duration-150 hover:bg-subtle"
+            >
+              Explorar recursos
+              <ArrowDown size={15} aria-hidden="true" />
             </a>
-            {!isLoading && isAuthenticated && <Link href={secondaryHref} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.025] px-5 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.06]">{isAdmin ? "Painel administrativo" : "Minha conta"}<ExternalLink size={15} /></Link>}
-            {!isAuthenticated && <Link href="/login" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.025] px-5 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.06]">Entrar na conta</Link>}
+            {!isLoading && isAuthenticated && (
+              <Link
+                href={secondaryHref}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-sm)] px-3 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:bg-subtle hover:text-fg"
+              >
+                {isAdmin ? "Painel admin" : "Minha conta"}
+                <ExternalLink size={14} aria-hidden="true" />
+              </Link>
+            )}
           </div>
-          <div className="mt-10 flex flex-wrap gap-x-5 gap-y-3 border-t border-white/[0.07] pt-6">
-            {["Projeto aberto", "Seus dados sob seu controle", "Para pessoas e organizações", "Sem vender conversas"].map((item) => <span key={item} className="inline-flex items-center gap-2 text-xs text-zinc-400"><Check size={13} className="text-emerald-400" />{item}</span>)}
+
+          <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2.5 border-t border-border-subtle pt-5 text-xs text-fg-muted">
+            {[
+              "Inferência local ou privada",
+              "Citações RAG verificáveis",
+              "Sandbox Python isolado",
+              "Sem monetização de conversas",
+            ].map((item) => (
+              <span key={item} className="inline-flex items-center gap-1.5">
+                <Check size={14} className="text-success" aria-hidden="true" />
+                {item}
+              </span>
+            ))}
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[680px] lg:ml-auto">
-          <div className="absolute -inset-8 rounded-[40px] bg-emerald-400/[0.07] blur-3xl" />
-          <div className="relative overflow-hidden rounded-[22px] border border-white/10 bg-[#0e1311] shadow-[0_32px_100px_rgba(0,0,0,.45)]">
-            <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
-              <div className="flex items-center gap-2.5"><span className="grid size-7 place-items-center rounded-lg bg-emerald-300/10 text-emerald-300"><Atom size={15} /></span><span className="text-xs font-medium text-zinc-300">Uma IA que ajuda de várias formas</span></div>
-              <span className="rounded-full border border-emerald-300/15 px-2.5 py-1 font-mono text-[9px] tracking-wider text-emerald-300">NÓDULO</span>
+        {/* Authentic grounded RAG preview plate */}
+        <div className="lg:col-span-5">
+          <div className="overflow-hidden rounded-[var(--radius-lg)] border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
+            <div className="flex items-center justify-between border-b border-border-subtle bg-subtle px-4 py-2.5 text-xs">
+              <span className="font-semibold text-fg">Prévia do Workspace</span>
+              <span className="font-mono text-fg-muted">RAG · pgvector</span>
             </div>
-            <div className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5">
-              {capabilities.map(({ icon: Icon, title, eyebrow }, index) => (
-                <div key={title} className="flex min-h-28 gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-4">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-300"><Icon size={17} /></span>
-                  <div><p className="font-mono text-[8px] tracking-[.12em] text-zinc-500">0{index + 1} · {eyebrow}</p><p className="mt-2 text-sm font-medium text-zinc-200">{title}</p></div>
+            <div className="space-y-4 p-5 text-sm leading-relaxed">
+              <div className="ml-8 rounded-[var(--radius-md)] border border-border-subtle bg-subtle px-3.5 py-2.5 text-xs text-fg">
+                Qual a diferença de parâmetros treináveis entre o baseline completo e o adaptador
+                LoRA?
+              </div>
+              <div className="space-y-3 text-xs leading-6 text-fg">
+                <p>
+                  Mantendo o núcleo base congelado, o adaptador <strong>frozen_lora</strong>{" "}
+                  atualiza apenas <strong>6,5% dos parâmetros</strong> (7.168 de 109.636),
+                  preservando <strong>88,8%</strong> de acurácia com ganho de 15% em vazão{" "}
+                  <span className="rounded-[var(--radius-sm)] bg-accent-soft px-1.5 py-0.5 font-mono text-[11px] font-semibold text-accent-soft-fg">
+                    [1]
+                  </span>
+                  .
+                </p>
+                <div className="rounded-[var(--radius-sm)] border border-border-subtle bg-subtle px-3 py-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate font-medium text-fg">
+                      [1] docs/14-pipeline-treinamento-leve.md
+                    </span>
+                    <span className="shrink-0 font-mono text-secondary tabular-nums">
+                      0.91 sim
+                    </span>
+                  </div>
                 </div>
-              ))}
+              </div>
             </div>
-            <div className="flex items-center gap-3 border-t border-white/[0.07] px-5 py-4 text-xs text-zinc-400"><Database size={15} className="shrink-0 text-emerald-400" /><span>Seu conhecimento, disponível para sua equipe</span><span className="ml-auto size-2 shrink-0 rounded-full bg-emerald-400" /></div>
+            <div className="flex items-center justify-between border-t border-border-subtle bg-subtle/60 px-4 py-2.5 text-xs text-fg-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <LockKeyhole size={13} aria-hidden="true" />
+                Escopo controlado pela instalação
+              </span>
+              <span className="font-mono">pt-BR</span>
+            </div>
           </div>
-          <div className="absolute -bottom-16 -left-5 hidden items-center gap-3 rounded-xl border border-white/10 bg-[#111714] px-4 py-3 shadow-xl sm:flex"><span className="grid size-8 place-items-center rounded-lg bg-emerald-300/9 text-emerald-300"><ServerCog size={17} /></span><span><span className="block text-[11px] font-medium text-zinc-200">Você escolhe as regras</span><span className="block font-mono text-[9px] text-zinc-500">LIBERDADE · AUTONOMIA · CONTROLE</span></span></div>
         </div>
       </section>
 
-      <section id="recursos" className="relative z-[1] border-y border-white/[0.07] bg-white/[0.015]">
-        <div className="w-full px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24 2xl:px-12">
-          <div className="mb-10 max-w-3xl">
-            <p className="font-mono text-[10px] tracking-[.2em] text-emerald-300">UMA IA PARA O DIA A DIA</p>
-            <h2 className="mt-3 text-3xl font-medium tracking-[-.04em] text-zinc-100 sm:text-4xl">Ajuda para pensar, aprender e fazer.</h2>
-            <p className="mt-4 text-sm leading-7 text-zinc-400 sm:text-base">Converse, pesquise, faça perguntas sobre seus materiais e trabalhe com informações — sem abrir mão da liberdade de escolher como a tecnologia é usada.</p>
+      <section id="recursos" className="border-y border-border-subtle bg-subtle/40">
+        <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-secondary">
+              Capacidades
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-semibold text-fg">
+              Ajuda para pesquisar, calcular e decidir.
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-fg-secondary sm:text-base">
+              Construído para leitura crítica e trabalho técnico contínuo, sem esconder as fontes
+              nem travar seus dados em uma única nuvem.
+            </p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {capabilities.map(({ icon: Icon, eyebrow, title, description }) => (
-              <article key={title} className="group rounded-2xl border border-white/[0.08] bg-[#0d1210] p-5 transition duration-200 hover:-translate-y-1 hover:border-emerald-300/20 hover:bg-[#101714] sm:p-6">
-                <span className="grid size-11 place-items-center rounded-xl border border-emerald-200/10 bg-emerald-200/[0.045] text-emerald-300"><Icon size={20} strokeWidth={1.6} /></span>
-                <p className="mt-7 font-mono text-[9px] tracking-[.14em] text-emerald-300/70">{eyebrow}</p>
-                <h3 className="mt-2 text-lg font-medium tracking-tight text-zinc-100">{title}</h3>
-                <p className="mt-3 text-sm leading-6 text-zinc-400">{description}</p>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {capabilities.map(({ number, title, description }) => (
+              <article
+                key={number}
+                className="flex flex-col rounded-[var(--radius-lg)] border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)]"
+              >
+                <span className="font-mono text-xs font-semibold text-accent tabular-nums">
+                  {number}
+                </span>
+                <h3 className="mt-4 text-base font-semibold text-fg">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-fg-secondary">{description}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="arquitetura" className="relative z-[1] w-full px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24 2xl:px-12">
-        <div className="mb-10 max-w-3xl"><p className="font-mono text-[10px] tracking-[.2em] text-emerald-300">LIBERDADE PARA ESCOLHER</p><h2 className="mt-3 text-3xl font-medium tracking-[-.04em] text-zinc-100 sm:text-4xl">Sua tecnologia. Suas regras.</h2><p className="mt-4 text-sm leading-7 text-zinc-400 sm:text-base">O NÓDULO dá a pessoas e organizações mais escolha sobre onde a IA funciona, quais informações ela pode usar e quem tem acesso.</p></div>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <article className="flex gap-4 rounded-2xl border border-white/[0.08] bg-[#0d1210] p-6 sm:p-8"><span className="grid size-11 shrink-0 place-items-center rounded-xl border border-emerald-200/10 bg-emerald-200/[0.045] text-emerald-300"><Database size={20} /></span><div><h3 className="text-lg font-medium text-zinc-100">Seus materiais, a serviço da sua equipe</h3><p className="mt-3 text-sm leading-6 text-zinc-400">Organize documentos, orientações e conhecimentos importantes para que as pessoas encontrem respostas usando as informações da própria organização.</p></div></article>
-          <article className="flex gap-4 rounded-2xl border border-white/[0.08] bg-[#0d1210] p-6 sm:p-8"><span className="grid size-11 shrink-0 place-items-center rounded-xl border border-emerald-200/10 bg-emerald-200/[0.045] text-emerald-300"><Atom size={20} /></span><div><h3 className="text-lg font-medium text-zinc-100">Você decide como usar</h3><p className="mt-3 text-sm leading-6 text-zinc-400">Escolha onde a IA funciona e quem pode usá-la. Ajuste as opções à realidade da sua casa, escola, universidade ou empresa.</p></div></article>
+      <section id="arquitetura" className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <div className="max-w-2xl">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-secondary">
+            Arquitetura soberana
+          </p>
+          <h2 className="mt-2 font-display text-3xl font-semibold text-fg">
+            Sua infraestrutura. Suas regras.
+          </h2>
+        </div>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {architectureSteps.map(({ step, icon: Icon, title, description }) => (
+            <article
+              key={step}
+              className="rounded-[var(--radius-lg)] border border-border-subtle bg-surface p-6 shadow-[var(--shadow-card)]"
+            >
+              <div className="flex items-center justify-between">
+                <Icon size={20} className="text-accent" aria-hidden="true" />
+                <span className="font-mono text-xs text-fg-muted tabular-nums">Etapa {step}</span>
+              </div>
+              <h3 className="mt-5 text-base font-semibold text-fg">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-fg-secondary">{description}</p>
+            </article>
+          ))}
         </div>
       </section>
 
-      <section className="relative z-[1] border-y border-white/[0.07] bg-white/[0.015]">
-        <div className="w-full px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24 2xl:px-12">
-          <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div><p className="font-mono text-[10px] tracking-[.2em] text-emerald-300">POR QUE O NÓDULO EXISTE</p><h2 className="mt-3 text-3xl font-medium tracking-[-.04em] text-zinc-100 sm:text-4xl">A tecnologia deve servir às pessoas.</h2></div>
-            <p className="max-w-xl text-sm leading-6 text-zinc-500">Uma alternativa aberta ao domínio das grandes plataformas, que concentra poder e transforma dados em negócio.</p>
+      <section className="border-y border-border-subtle bg-subtle/40">
+        <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-secondary">
+                Princípios
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-semibold text-fg">
+                A tecnologia deve servir às pessoas.
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-6 text-fg-secondary">
+              Escolha o tema visual no topo desta página — Caderno Editorial, Laboratório Suíço ou
+              Botânica Mineral — nos modos claro ou escuro.
+            </p>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            {principles.map(({ number, icon: Icon, title, description }) => (
-              <article key={number} className="group rounded-2xl border border-white/[0.08] bg-[#0d1210] p-6 transition duration-200 hover:-translate-y-1 hover:border-emerald-300/20 hover:bg-[#101714] sm:p-7">
-                <div className="mb-8 flex items-start justify-between"><span className="grid size-11 place-items-center rounded-xl border border-emerald-200/10 bg-emerald-200/[0.045] text-emerald-300"><Icon size={20} strokeWidth={1.6} /></span><span className="font-mono text-[10px] text-zinc-600">{number}</span></div>
-                <h3 className="text-lg font-medium tracking-tight text-zinc-100">{title}</h3>
-                <p className="mt-3 text-sm leading-6 text-zinc-400">{description}</p>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {principles.map(({ number, title, description }) => (
+              <article key={number} className="border-t-2 border-border-subtle pt-5">
+                <span className="font-mono text-xs font-semibold text-accent tabular-nums">
+                  {number}
+                </span>
+                <h3 className="mt-2 text-base font-semibold text-fg">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-fg-secondary">{description}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="relative z-[1] flex w-full flex-col items-start justify-between gap-8 px-4 py-14 sm:flex-row sm:items-center sm:px-6 sm:py-16 lg:px-8 lg:py-20 2xl:px-12">
-        <div><div className="mb-3 flex items-center gap-2 font-mono text-[10px] tracking-[.17em] text-emerald-300"><Sparkles size={13} /> UMA ALTERNATIVA ABERTA</div><h2 className="max-w-2xl text-2xl font-medium tracking-[-.04em] text-zinc-100 sm:text-3xl">A IA deve ampliar sua autonomia.</h2><p className="mt-3 max-w-xl text-sm leading-6 text-zinc-400">Use a tecnologia com mais liberdade, mantenha suas escolhas nas suas mãos e não transforme seus dados em mercadoria.</p></div>
-        <Link href={primaryHref} className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-emerald-300 px-5 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-200">{isAuthenticated ? "Acessar a plataforma" : "Começar a usar"}<ArrowRight size={16} /></Link>
+      <section className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-6 px-4 py-14 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <div>
+          <h2 className="font-display text-2xl font-semibold text-fg sm:text-3xl">
+            Pronto para usar inteligência artificial com controle real?
+          </h2>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-fg-secondary">
+            Acesse o espaço de conversa ou configure a governança da sua instalação.
+          </p>
+        </div>
+        <Link
+          href={primaryHref}
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-sm)] bg-accent px-5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover"
+        >
+          {isAuthenticated ? "Acessar a plataforma" : "Começar a usar"}
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
       </section>
 
-      <footer className="relative z-[1] border-t border-white/[0.07]">
-        <div className="flex w-full flex-col gap-3 px-4 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 2xl:px-12">
-          <div className="flex flex-wrap items-center gap-2"><Atom size={15} className="text-emerald-400/70" /><span className="font-medium tracking-[.12em] text-zinc-400">NÓDULO</span>{institution?.show_institution && institution.institution_name && <span>· {institution.institution_name}{institution.institution_acronym ? ` (${institution.institution_acronym})` : ""}{institution.institution_unit ? ` · ${institution.institution_unit}` : ""}</span>}</div>
-          <p>Educação, trabalho e tecnologia de interesse público.</p>
+      <footer className="border-t border-border-subtle bg-surface">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-6 text-xs text-fg-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <ShieldCheck size={14} className="text-accent" aria-hidden="true" />
+            <span className="font-semibold tracking-[0.1em] text-fg">NÓDULO</span>
+            {institution?.show_institution && institution.institution_name && (
+              <span>
+                · {institution.institution_name}
+                {institution.institution_acronym ? ` (${institution.institution_acronym})` : ""}
+                {institution.institution_unit ? ` · ${institution.institution_unit}` : ""}
+              </span>
+            )}
+          </div>
+          <p>Educação, pesquisa e tecnologia de interesse público.</p>
         </div>
       </footer>
     </main>
