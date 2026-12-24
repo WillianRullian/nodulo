@@ -197,7 +197,7 @@ export function ChatInput({ isStreaming, disabled = false, minimal = false, atta
             onInput={resizeTextarea}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
-            className="composer-textarea max-h-48 min-h-7 flex-1 resize-none bg-transparent px-1 py-1.5 text-[14px] leading-6 text-zinc-100 outline-none placeholder:text-zinc-600"
+            className="composer-textarea max-h-48 min-h-7 flex-1 resize-none bg-transparent px-1 py-1.5 text-[14px] leading-6 text-fg outline-none placeholder:text-fg-muted"
           />
           <input
             ref={fileInputRef}
@@ -249,7 +249,7 @@ export function ChatInput({ isStreaming, disabled = false, minimal = false, atta
       </InfoModal>
       {!minimal && (
         <>
-          <p className="mt-3 text-center text-[10px] text-zinc-600">
+          <p className="mt-3 text-center text-[11px] text-fg-muted">
             O NÓDULO pode cometer erros. Verifique implementações críticas.
           </p>
         </>

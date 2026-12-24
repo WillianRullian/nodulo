@@ -409,7 +409,7 @@ export function Sidebar({
         <div className={`sidebar-header ${isCollapsed ? "sidebar-header-collapsed" : ""}`}>
           <div className="sidebar-brand flex items-center gap-2.5 overflow-hidden">
             <div className="brand-mark"><Atom size={18} strokeWidth={1.7} /></div>
-            {!isCollapsed && <span className="text-[14px] font-semibold tracking-[0.1em] text-zinc-100">NÓDULO</span>}
+            {!isCollapsed && <span className="text-[14px] font-semibold tracking-[0.1em] text-fg">NÓDULO</span>}
           </div>
           <button
             type="button"
@@ -423,10 +423,10 @@ export function Sidebar({
         </div>
 
         <div className="px-3 pt-3">
-          <button type="button" onClick={() => { onNewChat(); onCloseMobile(); }} className={`new-chat-button ${isCollapsed ? "justify-center px-0" : ""}`} title="Nova conversa">
+          <button type="button" onClick={() => { onNewChat(); onCloseMobile(); }} className={`new-chat-button ${isCollapsed ? "justify-center px-0" : ""}`} title="Nova conversa (Ctrl+K ou ⌘K)">
             <Plus size={16} strokeWidth={2} />
             {!isCollapsed && <span>Nova conversa</span>}
-            {!isCollapsed && <kbd className="ml-auto">⌘ K</kbd>}
+            {!isCollapsed && <kbd className="ml-auto" aria-hidden="true">Ctrl K</kbd>}
           </button>
         </div>
 
@@ -569,7 +569,7 @@ export function Sidebar({
           </div>
         )}
 
-        {!isCollapsed && institution?.show_institution && institution.institution_name && <div className="mt-auto px-4 pb-4 pt-3"><div className="flex min-w-0 items-start gap-2 border-t border-zinc-200 pt-3 text-zinc-500 dark:border-white/10"><Building2 size={14} className="mt-0.5 shrink-0" /><div className="min-w-0"><p className="truncate text-[11px] font-medium" title={institution.institution_name}>{institution.institution_name}{institution.institution_acronym ? ` · ${institution.institution_acronym}` : ""}</p>{institution.institution_unit && <p className="mt-0.5 truncate text-[10px] opacity-75" title={institution.institution_unit}>{institution.institution_unit}</p>}</div></div></div>}
+        {!isCollapsed && institution?.show_institution && institution.institution_name && <div className="mt-auto px-4 pb-4 pt-3"><div className="flex min-w-0 items-start gap-2 border-t border-border-subtle pt-3 text-fg-muted"><Building2 size={14} className="mt-0.5 shrink-0" /><div className="min-w-0"><p className="truncate text-[11px] font-medium" title={institution.institution_name}>{institution.institution_name}{institution.institution_acronym ? ` · ${institution.institution_acronym}` : ""}</p>{institution.institution_unit && <p className="mt-0.5 truncate text-[10px] opacity-80" title={institution.institution_unit}>{institution.institution_unit}</p>}</div></div></div>}
       </aside>
       {pendingConversationAction && (
         <div

@@ -3,6 +3,7 @@
 import { LogOut, Menu, Moon, ShieldCheck, Sun } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { ThemePaletteSelector } from "@/context/ThemeContext";
 
 interface HeaderProps {
   theme: "light" | "dark";
@@ -24,6 +25,7 @@ export function Header({ theme, onToggleTheme, onOpenMobileSidebar }: HeaderProp
         <Menu size={19} />
       </button>
       <div className="header-account-group ml-auto flex shrink-0 items-center gap-2">
+        <ThemePaletteSelector compact />
         <button
           type="button"
           onClick={onToggleTheme}

@@ -3,7 +3,7 @@
 import type { Components } from "react-markdown";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { AlertTriangle, Check, CheckCircle2, ChevronDown, ExternalLink, FileText, Image as ImageIcon, LoaderCircle, Pencil, RotateCcw, Search, X } from "lucide-react";
+import { AlertTriangle, BookOpen, Check, CheckCircle2, ChevronDown, ExternalLink, FileText, Globe, Image as ImageIcon, LoaderCircle, Pencil, RotateCcw, Search, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { ChatMessage, ChatSource, MessageAttachment, ResearchProgress } from "@/lib/types";
 import { CodeBlock } from "@/components/chat/CodeBlock";
@@ -73,8 +73,25 @@ function ResearchTrace({ steps, sources, isStreaming }: { steps: ResearchProgres
       <p className="research-trace-note">Etapas e fontes consultadas.</p>
       {sources.length > 0 && <div className="research-trace-sources" aria-label="Fontes consultadas">
         {sources.map((source, index) => source.url
-          ? <a className="research-trace-source" href={source.url} key={`${source.url}-${index}`} target="_blank" rel="noreferrer">{source.title || source.url}<ExternalLink size={11} /></a>
-          : <span className="research-trace-source" key={`${source.source_reference}-${source.title}-${index}`}>{source.title || source.source_reference || "Acervo institucional"}</span>)}
+          ? (
+            <a className="research-trace-source inline-flex items-center gap-1.5" href={source.url} key={`${source.url}-${index}`} target="_blank" rel="noreferrer">
+              <span className="inline-flex items-center gap-1 rounded bg-info-bg px-1.5 py-0.5 text-[10px] font-medium text-info">
+                <Globe size={10} aria-hidden="true" />
+                Web
+              </span>
+              <span className="truncate">{source.title || source.url}</span>
+              <ExternalLink size={11} aria-hidden="true" />
+            </a>
+          )
+          : (
+            <span className="research-trace-source inline-flex items-center gap-1.5" key={`${source.source_reference}-${source.title}-${index}`}>
+              <span className="inline-flex items-center gap-1 rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent-soft-fg">
+                <BookOpen size={10} aria-hidden="true" />
+                Base institucional
+              </span>
+              <span className="truncate">{source.title || source.source_reference || "Acervo institucional"}</span>
+            </span>
+          ))}
       </div>}
       {visibleSteps.length > 0 && <ol>
         {visibleSteps.map((step, index) => <li className={`research-trace-step research-trace-${step.status}`} key={`${step.action}-${step.status}-${step.step}-${index}`}>
@@ -120,14 +137,14 @@ export function MessageItem({ message, hasFollowingMessages = false, busy = fals
             <button type="button" onClick={() => { setDraft(message.content); setEditing(false); }} disabled={busy} className="message-action-button"><X size={14} />Cancelar</button>
             <button type="submit" disabled={busy || (!draft.trim() && !message.attachmentFiles?.length)} className="message-edit-submit"><Check size={14} />Enviar</button>
           </div>
-        </form> : <div className="markdown-body text-[14px] leading-7 text-zinc-300">
+        </form> : <div className="markdown-body text-[14px] leading-7 text-fg">
           {isAssistant && (message.sources || message.researchSteps) && <ResearchTrace steps={message.researchSteps ?? []} sources={message.sources ?? []} isStreaming={Boolean(message.isStreaming)} />}
           {message.content ? (
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
               {message.content}
             </ReactMarkdown>
           ) : message.isStreaming ? (
-            <span className="inline-flex items-center gap-2 text-sm text-zinc-500">
+            <span className="inline-flex items-center gap-2 text-sm text-fg-muted">
               <span className="thinking-dots"><i /><i /><i /></span>
               <span>Organizando o raciocínio</span>
             </span>

@@ -71,7 +71,21 @@ export function ChatContainer() {
     window.history.pushState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
     urlSyncPaused.current = false;
     startNewChat();
+    requestAnimationFrame(() => {
+      document.getElementById("chat-prompt")?.focus();
+    });
   }, [startNewChat]);
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && !event.shiftKey && !event.altKey) {
+        event.preventDefault();
+        handleNewChat();
+      }
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, [handleNewChat]);
 
   const isEmpty = messages.length === 0;
 
@@ -104,7 +118,7 @@ export function ChatContainer() {
             ) : isEmpty ? (
               <div className="welcome-panel">
                 <h1 className="welcome-title">O que vamos construir?</h1>
-                <p className="welcome-copy">Pense, projete e resolva problemas</p>
+                <p className="welcome-copy">Consulte a base institucional, anexe arquivos ou rascunhe soluções com fontes verificáveis.</p>
                 {error && <div role="status" className="welcome-error">{error}</div>}
                 <ChatInput
                   isStreaming={isStreaming}
@@ -130,7 +144,7 @@ export function ChatContainer() {
           {!isEmpty && (
             <div className="composer-dock">
               {error && (
-                <div role="status" className="mx-auto mb-3 max-w-3xl rounded-lg border border-rose-400/15 bg-rose-400/[0.05] px-3 py-2 text-xs text-rose-200/80">
+                <div role="status" className="mx-auto mb-3 max-w-3xl rounded-[var(--radius-sm)] border border-danger/35 bg-danger-bg px-3 py-2 text-xs text-danger">
                   {error}
                 </div>
               )}
